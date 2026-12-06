@@ -1,0 +1,58 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { LANGS, t, type Lang } from '../../i18n/ui';
+import { otherLang, pageUrl } from '../../i18n/utils';
+export function getStaticPaths() { return LANGS.map((lang) => ({ params: { lang } })); }
+const lang = Astro.params.lang as Lang;
+const ko = lang === 'ko';
+---
+<BaseLayout lang={lang} title="About" description={t(lang, 'home.aboutText')} alternate={{ href: pageUrl(otherLang(lang), 'about'), equivalent: true }} activeNav="about">
+  <header class="container page-head">
+    <p class="eyebrow">About</p>
+    <h1 class="about-title" lang="en">ssuu life<span>.</span></h1>
+    <p class="sub" lang="ko">쑤우라이프</p>
+  </header>
+  <div class="container reading prose">
+    {ko ? (
+      <>
+        <p class="about-lead">평범한 하루에서 발견한 특별한 장면들을 기록합니다.</p>
+        <p>쑤우라이프(SSUU LIFE)는 일상, 식탁, 여행, 짧은 이야기를 담는 개인 라이프스타일 매거진입니다. 한국어 글은 생활의 기록을, 영어 글은 요즘 한국의 일상을 궁금해하는 해외 독자를 위해 따로 씁니다. 영어 글은 기계 번역이 아니라 직접 기획하고 작성합니다.</p>
+        <h2>다루는 이야기</h2>
+        <ul>
+          <li><strong>LIFE</strong> — 작은 집과 평범한 하루, 생활의 기록</li>
+          <li><strong>TABLE</strong> — 집에서 차리는 밥상과 부엌 이야기</li>
+          <li><strong>TRAVEL</strong> — 여행의 준비와 기록</li>
+          <li><strong>STORIES</strong> — 사진과 문장으로 남기는 이야기</li>
+          <li><strong>SSUU PICKS</strong> — 글 속에서 소개한 물건과 서비스 모음</li>
+        </ul>
+        <h2>추천에 대한 원칙</h2>
+        <p>직접 사용하거나 경험한 것만 경험담으로 씁니다. 제휴 링크가 있는 경우 링크 가까이에 분명하게 알립니다. 자세한 내용은 <a href="/ko/affiliate-disclosure/">제휴 고지</a>를 확인해 주세요.</p>
+        <h2>연락</h2>
+        <p>문의 방법(이메일·SNS)은 사이트 공개 전에 추가할 예정입니다.</p>
+      </>
+    ) : (
+      <>
+        <p class="about-lead">Ordinary days, beautiful stories.</p>
+        <p>SSUU LIFE (쑤우라이프) is a personal lifestyle journal about everyday life, home cooking, travel and short stories. The English edition is planned and written separately — not machine-translated — for readers who are curious about what everyday life in Korea looks like today.</p>
+        <h2>What we write about</h2>
+        <ul>
+          <li><strong>LIFE · Everyday Korea</strong> — ordinary days in Korea</li>
+          <li><strong>FOOD</strong> — simple Korean home cooking</li>
+          <li><strong>TRAVEL</strong> — trips in and around Korea</li>
+          <li><strong>STORIES</strong> — essays and photo stories</li>
+          <li><strong>SSUU PICKS</strong> — things mentioned in our stories</li>
+        </ul>
+        <h2>How we recommend things</h2>
+        <p>We only describe things as tried when we have actually used them, and any affiliate relationship is disclosed next to the link. See our <a href="/en/affiliate-disclosure/">Affiliate Disclosure</a>.</p>
+        <h2>Contact</h2>
+        <p>Contact details (email, social) will be added before launch.</p>
+      </>
+    )}
+  </div>
+</BaseLayout>
+<style>
+  .about-title { font-family: var(--f-display) !important; font-style: italic; font-weight: 400; font-size: var(--fs-hero) !important; line-height: 1; }
+  .about-title span { color: var(--c-peach-ink); font-style: normal; }
+  .about-lead { font-family: var(--f-serif); font-size: var(--fs-lg); line-height: 1.6; text-align: center; padding-bottom: var(--s-6); border-bottom: 1px solid var(--c-line); }
+  :lang(en) .about-lead { font-family: var(--f-display); font-style: italic; }
+</style>

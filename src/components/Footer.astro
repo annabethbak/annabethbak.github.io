@@ -1,0 +1,42 @@
+---
+import Logo from './Logo.astro';
+import { CATEGORIES, t, type Lang } from '../i18n/ui';
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="container">
+    <div class="site-footer__top">
+      <div class="site-footer__brand">
+        <Logo lang={lang} />
+        <p class="site-footer__tagline">{t(lang, 'site.tagline')}</p>
+      </div>
+      <nav class="site-footer__cols" aria-label={lang === 'ko' ? '푸터 메뉴' : 'Footer'}>
+        <ul>
+          {CATEGORIES[lang].map((c) => <li><a href={`/${lang}/${c.slug}/`}>{c.label}</a></li>)}
+          <li><a href={`/${lang}/picks/`}>SSUU PICKS</a></li>
+        </ul>
+        <ul>
+          <li><a href={`/${lang}/about/`}>{t(lang, 'footer.about')}</a></li>
+          <li><a href={`/${lang}/affiliate-disclosure/`}>{t(lang, 'footer.disclosure')}</a></li>
+          <li><a href={`/${lang}/privacy/`}>{t(lang, 'footer.privacy')}</a></li>
+          <li><a href={`/${lang}/search/`}>{t(lang, 'nav.search')}</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="site-footer__bottom">
+      <p>{t(lang, 'footer.note')}</p>
+      <p>© {year} SSUU LIFE</p>
+    </div>
+  </div>
+</footer>
+<style>
+  .site-footer { background: var(--c-white); border-top: 1px solid var(--c-line); margin-top: var(--section-gap); padding-block: var(--s-8) var(--s-6); font-size: var(--fs-sm); }
+  .site-footer__top { display: flex; justify-content: space-between; gap: var(--s-7); flex-wrap: wrap; }
+  .site-footer__tagline { margin-top: var(--s-4); color: var(--c-muted); font-family: var(--f-serif); }
+  .site-footer__cols { display: flex; gap: clamp(32px, 8vw, 96px); }
+  .site-footer__cols ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; align-content: start; }
+  .site-footer__cols a { color: var(--c-ink-soft); letter-spacing: 0.04em; }
+  .site-footer__bottom { display: flex; justify-content: space-between; gap: var(--s-4); flex-wrap: wrap; margin-top: var(--s-8); padding-top: var(--s-5); border-top: 1px solid var(--c-line); color: var(--c-muted); font-size: var(--fs-xs); }
+</style>

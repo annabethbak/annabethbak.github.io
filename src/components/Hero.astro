@@ -1,0 +1,52 @@
+---
+// 메인 히어로: 큰 사진 없이 로고·타이포그래피 중심
+import { CATEGORIES, t, type Lang } from '../i18n/ui';
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+---
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero__wash" aria-hidden="true"><span class="hero__dot hero__dot--peach"></span><span class="hero__dot hero__dot--sage"></span></div>
+  <div class="container hero__inner">
+    <p class="eyebrow hero__eyebrow">{t(lang, 'hero.eyebrow')}</p>
+    <h1 id="hero-title" class="hero__title">
+      <span class="hero__en" lang="en">ssuu life<span class="hero__period">.</span></span>
+      <span class="hero__ko" lang="ko">쑤우라이프</span>
+    </h1>
+    <div class="hero__rule" aria-hidden="true"></div>
+    <p class="hero__tagline">{t(lang, 'site.tagline')}</p>
+    <p class="hero__tagline-sub" lang={lang === 'ko' ? 'en' : undefined}>{t(lang, 'site.taglineEn')}</p>
+    <ul class="hero__index">
+      {CATEGORIES[lang].map((c, i) => (
+        <li><a href={`/${lang}/${c.slug}/`}><span class="hero__num">0{i + 1}</span>{c.label}<span class="hero__sub">{c.sub}</span></a></li>
+      ))}
+    </ul>
+  </div>
+</section>
+<style>
+  .hero { position: relative; overflow: hidden; background: var(--c-ivory); padding-block: clamp(72px, 11vw, 160px) clamp(56px, 8vw, 112px); text-align: center; }
+  .hero__wash { position: absolute; inset: 0; pointer-events: none; }
+  .hero__dot { position: absolute; border-radius: 50%; filter: blur(2px); }
+  .hero__dot--peach { width: clamp(220px, 34vw, 480px); aspect-ratio: 1; background: radial-gradient(circle, var(--c-peach) 0%, rgba(246, 221, 210, 0) 70%); top: -8%; left: 6%; opacity: 0.75; }
+  .hero__dot--sage { width: clamp(200px, 30vw, 420px); aspect-ratio: 1; background: radial-gradient(circle, var(--c-sage) 0%, rgba(220, 231, 222, 0) 70%); bottom: -14%; right: 4%; opacity: 0.85; }
+  .hero__inner { position: relative; }
+  .hero__title { display: flex; flex-direction: column; align-items: center; margin-top: var(--s-6); font-weight: 400; }
+  .hero__en { font-family: var(--f-display); font-style: italic; font-weight: 400; font-size: var(--fs-hero); line-height: 0.95; letter-spacing: -0.02em; }
+  .hero__period { color: var(--c-peach-ink); font-style: normal; }
+  .hero__ko { font-family: var(--f-serif); font-weight: 400; font-size: clamp(0.95rem, 0.8rem + 0.6vw, 1.35rem); letter-spacing: 0.7em; margin-top: var(--s-5); padding-left: 0.7em; color: var(--c-ink-soft); }
+  .hero__rule { width: 48px; height: 1px; background: var(--c-ink); margin: var(--s-7) auto var(--s-6); opacity: 0.6; }
+  .hero__tagline { font-family: var(--f-serif); font-size: var(--fs-md); color: var(--c-ink); }
+  .hero__tagline-sub { margin-top: var(--s-2); font-family: var(--f-display); font-style: italic; color: var(--c-muted); }
+  .hero__index { list-style: none; padding: 0; margin: var(--s-8) auto 0; display: flex; justify-content: center; flex-wrap: wrap; gap: var(--s-2) 0; max-width: 1000px; }
+  .hero__index li + li { border-left: 1px solid var(--c-line-strong); }
+  .hero__index a { display: inline-flex; align-items: baseline; gap: 10px; padding: 4px clamp(14px, 2.4vw, 32px); font-size: 0.8rem; font-weight: 500; letter-spacing: 0.14em; }
+  .hero__num { font-family: var(--f-display); font-style: italic; font-size: 0.85rem; color: var(--c-peach-ink); letter-spacing: 0; }
+  .hero__sub { font-size: 0.72rem; font-weight: 400; color: var(--c-muted); letter-spacing: 0.02em; }
+  @media (max-width: 600px) {
+    .hero__index { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-top: 1px solid var(--c-line); max-width: 360px; }
+    .hero__index li { border-bottom: 1px solid var(--c-line); }
+    .hero__index li + li { border-left: 0; }
+    .hero__index li:nth-child(even) { border-left: 1px solid var(--c-line); }
+    .hero__index a { flex-direction: column; align-items: center; gap: 2px; padding: 14px 8px; }
+    .hero__ko { letter-spacing: 0.5em; padding-left: 0.5em; }
+  }
+</style>

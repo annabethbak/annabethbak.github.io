@@ -1,0 +1,11 @@
+# Sample item — replace with real product details. Korean version: picks/ko/ceramic-rice-bowl.yaml
+name: Ceramic rice bowl (sample)
+summary: A placeholder for an everyday Korean rice bowl. Replace with a real product you have used.
+lang: en
+group: kitchen-table
+image: /images/picks/ceramic-rice-bowl/image.svg
+imageAlt: Sample illustration of a white ceramic bowl on a cream background
+affiliateProgram: amazon
+affiliateUrl: "" # add after Amazon Associates approval
+status: sample
+order: 10

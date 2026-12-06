@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PostCard from '../../../components/PostCard.astro';
+import EmptyState from '../../../components/EmptyState.astro';
+import EditorBar from '../../../components/EditorBar.astro';
+import { CATEGORIES, LANGS, t, type Lang } from '../../../i18n/ui';
+import { categoryUrl, getCategory, getPosts, otherLang } from '../../../i18n/utils';
+
+export function getStaticPaths() {
+  return LANGS.flatMap((lang) => CATEGORIES[lang].map((c) => ({ params: { lang, category: c.slug } })));
+}
+const lang = Astro.params.lang as Lang;
+const cat = getCategory(lang, Astro.params.category!)!;
+const posts = (await getPosts(lang)).filter((p) => p.data.category === cat.slug);
+const isEverydayKorea = lang === 'en' && cat.slug === 'life';
+---
+<BaseLayout
+  lang={lang}
+  title={`${cat.label} — ${cat.sub}`}
+  description={cat.description}
+  alternate={{ href: categoryUrl(otherLang(lang), cat.pair), equivalent: true }}
+  activeNav={cat.slug}
+>
+  <header class="container page-head">
+    <p class="eyebrow">{lang === 'ko' ? '카테고리' : 'Category'}</p>
+    <h1 lang="en" class="cat-title">{isEverydayKorea ? 'Everyday Korea' : cat.label}</h1>
+    <p class="sub">{isEverydayKorea ? 'LIFE' : cat.sub}</p>
+    <p class="lead">{cat.description}</p>
+  </header>
+  <section class="container cat-list">
+    <p class="cat-count">{lang === 'ko' ? `${posts.length}편의 글` : `${posts.length} ${posts.length === 1 ? 'story' : 'stories'}`}</p>
+    {posts.length ? (
+      <div class="grid grid--3">{posts.map((p) => <PostCard post={p} headingLevel="h2" />)}</div>
+    ) : <EmptyState text={t(lang, 'common.empty')} />}
+  </section>
+  <EditorBar lang={lang} categoryLabel={cat.label} />
+</BaseLayout>
+<style>
+  .cat-title { font-family: var(--f-display) !important; font-weight: 400; font-size: var(--fs-hero) !important; font-style: italic; line-height: 1; }
+  .cat-count { font-size: var(--fs-xs); letter-spacing: 0.14em; text-transform: uppercase; color: var(--c-muted); padding-bottom: var(--s-4); margin-bottom: var(--s-7); border-bottom: 1px solid var(--c-line); }
+</style>

@@ -1,0 +1,32 @@
+---
+// 버튼 하나로 한국어 ↔ 영어 전환. 국기 아이콘은 사용하지 않습니다.
+// 대응 글이 있으면 그 글로, 없으면 다른 언어 홈으로 이동합니다(주소는 각 페이지에서 계산).
+import { t, type Lang } from '../i18n/ui';
+import { otherLang } from '../i18n/utils';
+interface Props { lang: Lang; href: string; }
+const { lang, href } = Astro.props;
+const target = otherLang(lang);
+---
+<a class="lang-toggle" href={href} hreflang={target} lang={target} aria-label={t(lang, 'lang.switchTo')} title={t(lang, 'lang.switchTo')}>
+  <span class:list={['lang-toggle__opt', { 'is-current': lang === 'ko' }]} aria-hidden="true">KO</span>
+  <span class="lang-toggle__thumb" aria-hidden="true"></span>
+  <span class:list={['lang-toggle__opt', { 'is-current': lang === 'en' }]} aria-hidden="true">EN</span>
+</a>
+<style>
+  .lang-toggle {
+    position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; align-items: center;
+    width: 76px; height: 32px; padding: 3px; border: 1px solid var(--c-line-strong); border-radius: var(--radius-pill);
+    background: var(--c-white); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; flex-shrink: 0;
+    transition: border-color 0.2s var(--ease);
+  }
+  .lang-toggle:hover { border-color: var(--c-ink); color: var(--c-ink); }
+  .lang-toggle__opt { position: relative; z-index: 1; text-align: center; color: var(--c-muted); transition: color 0.2s; }
+  .lang-toggle__opt.is-current { color: var(--c-ink); }
+  .lang-toggle__thumb {
+    position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px);
+    border-radius: var(--radius-pill); background: var(--c-peach); transition: transform 0.25s var(--ease);
+  }
+  .lang-toggle:has(.lang-toggle__opt:last-child.is-current) .lang-toggle__thumb { transform: translateX(100%); background: var(--c-sage); }
+  .lang-toggle:hover .lang-toggle__thumb { transform: translateX(100%); }
+  .lang-toggle:has(.lang-toggle__opt:last-child.is-current):hover .lang-toggle__thumb { transform: translateX(0); }
+</style>

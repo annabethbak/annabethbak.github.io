@@ -1,0 +1,8 @@
+---
+interface Props { text: string; }
+---
+<div class="empty"><span aria-hidden="true">✦</span><p>{Astro.props.text}</p></div>
+<style>
+  .empty { display: grid; justify-items: center; gap: var(--s-3); padding: var(--s-8) var(--s-5); border: 1px dashed var(--c-line-strong); border-radius: var(--radius); color: var(--c-muted); text-align: center; font-size: var(--fs-sm); }
+  .empty span { color: var(--c-peach-ink); }
+</style>

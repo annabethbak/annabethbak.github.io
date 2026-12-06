@@ -1,0 +1,79 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { HTML_LANG, t, type Lang } from '../i18n/ui';
+import { homeUrl, otherLang } from '../i18n/utils';
+
+export interface Alternate {
+  /** 다른 언어로 이동할 주소 */
+  href: string;
+  /** true면 같은 내용의 대응 페이지 → hreflang 출력. false면 단순히 해당 언어 홈으로 이동 */
+  equivalent: boolean;
+}
+
+interface Props {
+  lang: Lang;
+  title?: string;
+  description?: string;
+  alternate?: Alternate;
+  ogImage?: string;
+  ogType?: 'website' | 'article';
+  noindex?: boolean;
+  activeNav?: string;
+}
+
+const { lang, title, description, ogImage, ogType = 'website', noindex = false, activeNav } = Astro.props;
+const alternate: Alternate = Astro.props.alternate ?? { href: homeUrl(otherLang(lang)), equivalent: false };
+const siteName = `${t(lang, 'site.name')} | ${t(lang, 'site.nameLocal')}`;
+const fullTitle = title ? `${title} — ${siteName}` : siteName;
+const desc = description ?? t(lang, 'site.description');
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const altAbs = new URL(alternate.href, Astro.site);
+const koHref = lang === 'ko' ? canonical : altAbs;
+---
+
+<!doctype html>
+<html lang={HTML_LANG[lang]}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={desc} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {
+      alternate.equivalent && (
+        <>
+          <link rel="alternate" hreflang={lang} href={canonical} />
+          <link rel="alternate" hreflang={otherLang(lang)} href={altAbs} />
+          <link rel="alternate" hreflang="x-default" href={koHref} />
+        </>
+      )
+    }
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:title" content={title ?? siteName} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={lang === 'ko' ? 'ko_KR' : 'en_US'} />
+    {ogImage && <meta property="og:image" content={new URL(ogImage, Astro.site)} />}
+    <meta name="theme-color" content="#FFFDF9" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600&family=Noto+Serif+KR:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap"
+    />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{lang === 'ko' ? '본문 바로가기' : 'Skip to content'}</a>
+    <Header lang={lang} alternateHref={alternate.href} active={activeNav} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+  </body>
+</html>

@@ -1,0 +1,131 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Hero from '../../components/Hero.astro';
+import SectionHeader from '../../components/SectionHeader.astro';
+import PostCard from '../../components/PostCard.astro';
+import PickCard from '../../components/PickCard.astro';
+import AffiliateNotice from '../../components/AffiliateNotice.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import EditorBar from '../../components/EditorBar.astro';
+import { LANGS, t, type Lang } from '../../i18n/ui';
+import { getPicks, getPosts, homeUrl, otherLang } from '../../i18n/utils';
+
+export function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang } }));
+}
+const lang = Astro.params.lang as Lang;
+const posts = await getPosts(lang);
+const enPosts = await getPosts('en');
+const latest = posts.slice(0, 4);
+const [lead, ...rest] = latest;
+const everyday = enPosts.filter((p) => p.data.tags.includes('Everyday Korea')).slice(0, 2);
+const tableCat = lang === 'ko' ? 'table' : 'food';
+const table = posts.filter((p) => p.data.category === tableCat).slice(0, 3);
+const travel = posts.filter((p) => p.data.category === 'travel').slice(0, 3);
+const picks = (await getPicks(lang)).slice(0, 3);
+---
+<BaseLayout lang={lang} alternate={{ href: homeUrl(otherLang(lang)), equivalent: true }} activeNav="home">
+  <Hero lang={lang} />
+
+  <section class="section" aria-labelledby="h-latest">
+    <div class="container">
+      <SectionHeader id="h-latest" num="01" title={t(lang, 'home.latest')} sub={t(lang, 'home.latestSub')} href={`/${lang}/search/`} linkLabel={t(lang, 'common.viewAll')} />
+      {lead ? (
+        <div class="latest">
+          <PostCard post={lead} variant="feature" />
+          {rest.length > 0 && <div class="latest__list">{rest.map((p) => <PostCard post={p} variant="compact" />)}</div>}
+        </div>
+      ) : <EmptyState text={t(lang, 'common.empty')} />}
+    </div>
+  </section>
+
+  <section class="section band-cream" aria-labelledby="h-everyday">
+    <div class="container everyday">
+      <div class="everyday__intro">
+        <span class="everyday__num" aria-hidden="true">02</span>
+        <h2 id="h-everyday" lang="en">{t(lang, 'home.everyday')}</h2>
+        <p>{t(lang, 'home.everydaySub')}</p>
+        {t(lang, 'home.everydayNote') && <p class="everyday__note">{t(lang, 'home.everydayNote')}</p>}
+        <a class="link-arrow" href="/en/life/">{lang === 'ko' ? 'Everyday Korea 전체 보기' : t(lang, 'common.viewAll')}</a>
+      </div>
+      <div class="everyday__cards">
+        {everyday.length ? everyday.map((p) => <PostCard post={p} showLangLabel={lang === 'ko'} />) : <EmptyState text={t(lang, 'common.empty')} />}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="h-table">
+    <div class="container">
+      <SectionHeader id="h-table" num="03" title={t(lang, 'home.table')} sub={t(lang, 'home.tableSub')} href={`/${lang}/${tableCat}/`} linkLabel={t(lang, 'common.viewAll')} />
+      {table.length ? (
+        <div class="stack">
+          <PostCard post={table[0]} variant="row" />
+          {table.length > 1 && <div class="grid grid--3">{table.slice(1).map((p) => <PostCard post={p} />)}</div>}
+        </div>
+      ) : <EmptyState text={t(lang, 'common.empty')} />}
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="h-travel">
+    <div class="container">
+      <SectionHeader id="h-travel" num="04" title={t(lang, 'home.travel')} sub={t(lang, 'home.travelSub')} href={`/${lang}/travel/`} linkLabel={t(lang, 'common.viewAll')} />
+      {travel.length ? (
+        <div class="stack">
+          <PostCard post={travel[0]} variant="row" />
+          {travel.length > 1 && <div class="grid grid--3">{travel.slice(1).map((p) => <PostCard post={p} />)}</div>}
+        </div>
+      ) : <EmptyState text={t(lang, 'common.empty')} />}
+    </div>
+  </section>
+
+  <section class="section band-white picks-band" aria-labelledby="h-picks">
+    <div class="container">
+      <SectionHeader id="h-picks" num="05" title={t(lang, 'home.picks')} sub={t(lang, 'home.picksSub')} href={`/${lang}/picks/`} linkLabel={t(lang, 'common.viewAll')} />
+      <div class="grid grid--3">{picks.map((p) => <PickCard pick={p} />)}</div>
+      <div class="picks-band__notice"><AffiliateNotice lang={lang} picks={picks} /></div>
+    </div>
+  </section>
+
+  <section class="section about" aria-labelledby="h-about">
+    <div class="container about__inner">
+      <div class="about__mark" aria-hidden="true">
+        <span lang="en">ssuu</span>
+      </div>
+      <div class="about__text">
+        <span class="everyday__num" aria-hidden="true">06</span>
+        <h2 id="h-about" lang="en">{t(lang, 'home.about')}</h2>
+        <p>{t(lang, 'home.aboutText')}</p>
+        <a class="link-arrow" href={`/${lang}/about/`}>{lang === 'ko' ? '쑤우라이프 소개' : 'About SSUU LIFE'}</a>
+      </div>
+    </div>
+  </section>
+  <EditorBar lang={lang} />
+</BaseLayout>
+
+<style>
+  .latest { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 72px); align-items: start; }
+  .latest__list { display: grid; gap: var(--s-6); padding-top: var(--s-2); }
+  .latest__list > :global(* + *) { padding-top: var(--s-6); border-top: 1px solid var(--c-line); }
+  @media (max-width: 900px) { .latest { grid-template-columns: minmax(0, 1fr); } }
+
+  .everyday { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
+  .everyday__intro { display: grid; gap: var(--s-4); justify-items: start; position: sticky; top: calc(var(--header-h) + 32px); }
+  .everyday__num { display: block; font-family: var(--f-display); font-style: italic; color: var(--c-peach-ink); font-size: var(--fs-md); }
+  .everyday__intro h2 { font-family: var(--f-display); font-size: var(--fs-2xl); font-weight: 400; line-height: 1.05; }
+  .everyday__intro p { color: var(--c-ink-soft); }
+  .everyday__note { font-size: var(--fs-xs); color: var(--c-muted) !important; }
+  .everyday__cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-6); }
+  @media (max-width: 900px) { .everyday { grid-template-columns: minmax(0, 1fr); } .everyday__intro { position: static; } }
+  @media (max-width: 600px) { .everyday__cards { grid-template-columns: minmax(0, 1fr); gap: var(--s-7); } }
+
+  .stack { display: grid; gap: var(--s-8); }
+  .picks-band__notice { margin-top: var(--s-6); max-width: 760px; }
+
+  .about__inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
+  .about__mark { aspect-ratio: 1; max-width: 420px; width: 100%; border-radius: 50%; background: radial-gradient(circle at 35% 35%, var(--c-peach-soft), var(--c-peach) 60%, var(--c-sage) 100%); display: grid; place-items: center; justify-self: center; }
+  .about__mark span { font-family: var(--f-display); font-style: italic; font-size: clamp(3rem, 7vw, 6rem); color: var(--c-white); letter-spacing: -0.02em; }
+  .about__text { display: grid; gap: var(--s-5); justify-items: start; }
+  .about__text h2 { font-family: var(--f-display); font-size: var(--fs-2xl); font-weight: 400; }
+  .about__text p { color: var(--c-ink-soft); max-width: 520px; }
+  @media (max-width: 760px) { .about__inner { grid-template-columns: minmax(0, 1fr); } .about__mark { max-width: 220px; } }
+</style>

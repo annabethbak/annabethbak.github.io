@@ -1,0 +1,18 @@
+---
+// 루트(/) → /ko/ 이동. 정적 사이트라서 HTML(meta refresh)과 JS 두 방법으로 이동합니다.
+// (astro.config.mjs의 i18n.redirectToDefaultLocale 설정에도 이 페이지가 필요합니다.)
+---
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <title>SSUU LIFE | 쑤우라이프</title>
+    <meta name="robots" content="noindex" />
+    <meta http-equiv="refresh" content="0; url=/ko/" />
+    <link rel="canonical" href="/ko/" />
+    <script is:inline>location.replace('/ko/');</script>
+  </head>
+  <body style="background:#FFFDF9;font-family:sans-serif;color:#2B2B2B">
+    <p><a href="/ko/">쑤우라이프 한국어 홈으로 이동</a> · <a href="/en/">English</a></p>
+  </body>
+</html>

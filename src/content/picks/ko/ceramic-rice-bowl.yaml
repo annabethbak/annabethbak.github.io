@@ -1,0 +1,11 @@
+# 샘플 상품 — 실제 상품 정보로 교체하세요. 같은 상품의 영어판은 picks/en/ 에 같은 파일 이름으로 둡니다.
+name: 도자기 밥공기 (샘플)
+summary: 매일 쓰는 밥공기 자리를 보여 주는 샘플 항목입니다. 실제 상품명·설명으로 교체하세요.
+lang: ko
+group: kitchen-table
+image: /images/picks/ceramic-rice-bowl/image.svg
+imageAlt: 흰 도자기 밥공기를 그린 연한 크림색 샘플 이미지
+affiliateProgram: coupang
+affiliateUrl: "" # 쿠팡 파트너스 승인 후 링크를 넣으세요
+status: sample
+order: 10

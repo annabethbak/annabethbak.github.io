@@ -1,0 +1,10 @@
+name: 소이 캔들 (샘플)
+summary: 생활 소품 자리를 보여 주는 샘플 항목입니다. 실제 상품 정보로 교체하세요.
+lang: ko
+group: living
+image: /images/picks/soy-candle/image.svg
+imageAlt: 크림색 배경의 작은 캔들 샘플 이미지
+affiliateProgram: coupang
+affiliateUrl: ""
+status: sample
+order: 50

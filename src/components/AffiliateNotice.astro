@@ -1,0 +1,34 @@
+---
+// 제휴 고지 — 추천 카드 바로 근처에 표시합니다.
+// TODO(제휴 가입 후): 각 프로그램의 공식 필수 고지 문구로 교체하세요.
+//   - 쿠팡 파트너스: 가입 후 안내되는 공식 문구로 교체 (문구를 추측해서 넣지 않았습니다)
+//   - 세시간전: 가입 후 공식 문구로 교체
+//   - Amazon Associates: 가입 후 공식 문구로 교체
+// 문구 위치: 아래 PROGRAM_NOTICES 객체 (현재는 비어 있음)
+import { t, type Lang } from '../i18n/ui';
+import type { Pick } from '../i18n/utils';
+interface Props { lang: Lang; picks: Pick[]; }
+const { lang, picks } = Astro.props;
+
+const PROGRAM_NOTICES: Partial<Record<string, string>> = {
+  // coupang: '가입 후 공식 문구로 교체',
+  // sesigan: '가입 후 공식 문구로 교체',
+  // amazon: 'Replace with the official Associates disclosure after approval',
+};
+const anyLive = picks.some((p) => p.data.affiliateUrl.trim() !== '');
+const programs = [...new Set(picks.map((p) => p.data.affiliateProgram))];
+const extra = programs.map((p) => PROGRAM_NOTICES[p]).filter(Boolean) as string[];
+---
+<aside class="aff-notice" role="note" aria-label={t(lang, 'footer.disclosure')}>
+  <span class="aff-notice__icon" aria-hidden="true">i</span>
+  <div>
+    <p>{t(lang, 'affiliate.notice')}{!anyLive && <> {t(lang, 'affiliate.pendingNotice')}</>}</p>
+    {extra.map((txt) => <p>{txt}</p>)}
+    <a href={`/${lang}/affiliate-disclosure/`}>{t(lang, 'affiliate.more')} →</a>
+  </div>
+</aside>
+<style>
+  .aff-notice { display: flex; gap: var(--s-3); align-items: flex-start; padding: var(--s-4) var(--s-5); background: var(--c-peach-soft); border-radius: var(--radius); font-size: var(--fs-sm); line-height: 1.7; color: var(--c-ink-soft); }
+  .aff-notice__icon { flex: none; display: grid; place-items: center; width: 20px; height: 20px; margin-top: 3px; border-radius: 50%; border: 1px solid var(--c-peach-ink); color: var(--c-peach-ink); font-family: var(--f-display); font-style: italic; font-size: 0.78rem; }
+  .aff-notice a { display: inline-block; margin-top: 4px; font-size: var(--fs-xs); font-weight: 500; color: var(--c-peach-ink); letter-spacing: 0.04em; }
+</style>

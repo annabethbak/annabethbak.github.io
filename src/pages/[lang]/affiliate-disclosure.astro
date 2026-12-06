@@ -1,0 +1,53 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { LANGS, t, type Lang } from '../../i18n/ui';
+import { otherLang, pageUrl } from '../../i18n/utils';
+export function getStaticPaths() { return LANGS.map((lang) => ({ params: { lang } })); }
+const lang = Astro.params.lang as Lang;
+const ko = lang === 'ko';
+// TODO(제휴 가입 후): 아래 "프로그램별 고지" 자리에 각 프로그램이 안내하는 공식 필수 문구를 그대로 넣으세요.
+//   지금은 문구를 추측해서 넣지 않고 자리만 표시해 두었습니다.
+---
+<BaseLayout lang={lang} title={t(lang, 'footer.disclosure')} description={t(lang, 'affiliate.notice')} alternate={{ href: pageUrl(otherLang(lang), 'affiliate-disclosure'), equivalent: true }}>
+  <header class="container reading page-head">
+    <p class="eyebrow">Disclosure</p>
+    <h1>{t(lang, 'footer.disclosure')}</h1>
+  </header>
+  <div class="container reading prose">
+    {ko ? (
+      <>
+        <p>쑤우라이프의 일부 글과 SSUU PICKS 페이지에는 제휴 링크가 포함될 수 있습니다. 독자가 이 링크를 통해 상품을 구매하거나 서비스를 예약하면 쑤우라이프가 일정 수수료를 받을 수 있습니다.</p>
+        <aside class="tip-box"><p class="tip-box__label">현재 상태</p><p>현재(v0.4 시안)는 어떤 제휴 프로그램에도 가입하지 않았으며, 사이트에 실제 제휴 링크가 없습니다. 상품 카드에는 "링크 준비 중"이 표시됩니다.</p></aside>
+        <h2>원칙</h2>
+        <ul>
+          <li>직접 사용하거나 경험한 것만 경험담으로 씁니다.</li>
+          <li>제휴 링크는 추천 카드 바로 근처에 고지합니다.</li>
+          <li>제휴 링크에는 검색엔진용 <code>rel="sponsored"</code> 속성을 붙입니다.</li>
+        </ul>
+        <h2>프로그램별 고지</h2>
+        <p class="placeholder">쿠팡 파트너스 — 가입 후 공식 고지 문구로 교체 예정</p>
+        <p class="placeholder">세시간전 — 가입 후 공식 고지 문구로 교체 예정</p>
+        <p class="placeholder">Amazon Associates — 가입 후 공식 고지 문구로 교체 예정</p>
+      </>
+    ) : (
+      <>
+        <p>Some stories on SSUU LIFE and the SSUU PICKS page may contain affiliate links. If you buy a product or book a service through one of these links, SSUU LIFE may earn a commission.</p>
+        <aside class="tip-box"><p class="tip-box__label">Current status</p><p>In this v0.4 preview we have not joined any affiliate program, and there are no live affiliate links on the site. Item cards show "Link coming soon".</p></aside>
+        <h2>Our principles</h2>
+        <ul>
+          <li>We only describe things as tried when we have actually used them.</li>
+          <li>Affiliate links are disclosed right next to the recommendation.</li>
+          <li>Affiliate links carry <code>rel="sponsored"</code>.</li>
+        </ul>
+        <h2>Program-specific disclosures</h2>
+        <p class="placeholder">Amazon Associates — official wording to be added after approval</p>
+        <p class="placeholder">Other programs — official wording to be added after approval</p>
+      </>
+    )}
+  </div>
+</BaseLayout>
+<style>
+  .placeholder { padding: var(--s-3) var(--s-4); border: 1px dashed var(--c-line-strong); border-radius: var(--radius); color: var(--c-muted); font-size: var(--fs-sm); }
+  .placeholder + .placeholder { margin-top: var(--s-3); }
+  .prose code { font-size: 0.9em; background: var(--c-cream); padding: 1px 6px; border-radius: 3px; }
+</style>

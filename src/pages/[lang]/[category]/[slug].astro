@@ -1,0 +1,118 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PickCard from '../../../components/PickCard.astro';
+import AffiliateNotice from '../../../components/AffiliateNotice.astro';
+import PostCard from '../../../components/PostCard.astro';
+import EditorBar from '../../../components/EditorBar.astro';
+import { t } from '../../../i18n/ui';
+import {
+  entrySlug, formatDate, getCategory, getPosts, getTranslation, homeUrl, otherLang,
+  postUrl, readingMinutes, resolvePicks, type Post,
+} from '../../../i18n/utils';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({
+    params: { lang: post.data.lang, category: post.data.category, slug: entrySlug(post.id) },
+    props: { post },
+  }));
+}
+interface Props { post: Post; }
+const { post } = Astro.props;
+const { lang } = post.data;
+const cat = getCategory(lang, post.data.category)!;
+const { Content } = await render(post);
+const picks = await resolvePicks(post);
+const translation = await getTranslation(post);
+const sameLang = (await getPosts(lang)).filter((p) => p.id !== post.id);
+const related = [
+  ...sameLang.filter((p) => p.data.category === post.data.category),
+  ...sameLang.filter((p) => p.data.category !== post.data.category),
+].slice(0, 3);
+const mins = readingMinutes(post.body, lang);
+---
+<BaseLayout
+  lang={lang}
+  title={post.data.title}
+  description={post.data.description}
+  ogImage={post.data.cover}
+  ogType="article"
+  alternate={translation ? { href: postUrl(translation), equivalent: true } : { href: homeUrl(otherLang(lang)), equivalent: false }}
+  activeNav={cat.slug}
+>
+  <article class="post">
+    <header class="container reading post__head">
+      <p class="post__crumb">
+        <a href={`/${lang}/${cat.slug}/`}>{cat.label}</a><span aria-hidden="true">/</span><span>{cat.sub}</span>
+      </p>
+      <h1 class="post__title">{post.data.title}</h1>
+      <p class="post__desc">{post.data.description}</p>
+      <p class="post__meta">
+        <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate, lang)}</time>
+        <span aria-hidden="true">·</span>
+        <span>{mins} {t(lang, 'common.minRead')}</span>
+        {translation && (<><span aria-hidden="true">·</span><a class="post__other" href={postUrl(translation)} hreflang={otherLang(lang)}>{t(lang, 'post.otherLang')}</a></>)}
+      </p>
+      {post.data.draft && <p class="post__sample"><span class="badge badge--sage">임시 저장</span>공개용 빌드에서는 보이지 않는 글입니다.</p>}
+      {post.data.isSample && <p class="post__sample"><span class="badge">{t(lang, 'common.sample')}</span>{t(lang, 'common.samplePost')}</p>}
+    </header>
+
+    <figure class="container post__cover">
+      <img src={post.data.cover} alt={post.data.coverAlt} width="1200" height="900" fetchpriority="high" />
+    </figure>
+
+    <div class="container reading">
+      <div class="prose"><Content /></div>
+
+      {picks.length > 0 && (
+        <section class="post__picks" aria-labelledby="h-post-picks">
+          <div class="post__picks-head">
+            <h2 id="h-post-picks">{t(lang, 'post.picks')}</h2>
+            <a class="link-arrow" href={`/${lang}/picks/`}>{t(lang, 'post.morePicks')}</a>
+          </div>
+          <AffiliateNotice lang={lang} picks={picks} />
+          <div class="post__picks-grid">{picks.map((p) => <PickCard pick={p} headingLevel="h3" layout="row" />)}</div>
+        </section>
+      )}
+
+      {post.data.tags.length > 0 && (
+        <p class="post__tags"><span class="visually-hidden">{t(lang, 'post.tags')}: </span>{post.data.tags.map((tag) => <a href={`/${lang}/search/?q=${encodeURIComponent(tag)}`}>#{tag}</a>)}</p>
+      )}
+    </div>
+  </article>
+
+  {related.length > 0 && (
+    <section class="section related" aria-labelledby="h-related">
+      <div class="container">
+        <h2 id="h-related" class="related__title" lang="en">{t(lang, 'post.related')}</h2>
+        <div class="grid grid--3">{related.map((p) => <PostCard post={p} />)}</div>
+      </div>
+    </section>
+  )}
+  <EditorBar lang={lang} editSlug={entrySlug(post.id)} />
+</BaseLayout>
+<style>
+  .post__head { padding-top: clamp(48px, 7vw, 96px); text-align: center; }
+  .post__crumb { display: inline-flex; gap: 10px; font-size: var(--fs-xs); letter-spacing: 0.16em; color: var(--c-muted); }
+  .post__crumb a { font-weight: 600; color: var(--c-ink); }
+  .post__title { font-size: var(--fs-2xl); line-height: 1.3; margin-top: var(--s-5); }
+  .post__desc { margin-top: var(--s-5); color: var(--c-ink-soft); font-size: var(--fs-md); font-family: var(--f-serif); line-height: 1.7; }
+  :lang(en) .post__desc { font-family: var(--f-display); font-style: italic; }
+  .post__meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 12px; margin-top: var(--s-5); font-size: var(--fs-sm); color: var(--c-muted); }
+  .post__other { color: var(--c-sage-ink); border-bottom: 1px solid var(--c-sage); }
+  .post__sample { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin-top: var(--s-5); font-size: var(--fs-xs); color: var(--c-muted); }
+  .post__cover { margin-block: clamp(40px, 6vw, 72px); max-width: 1080px; }
+  .post__cover img { width: 100%; border-radius: var(--radius); }
+
+  .post__picks { margin-top: var(--s-9); padding-top: var(--s-7); border-top: 1px solid var(--c-line); display: grid; gap: var(--s-5); }
+  .post__picks-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-4); flex-wrap: wrap; }
+  .post__picks-head h2 { font-size: var(--fs-lg); }
+  .post__picks-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
+  @media (max-width: 600px) { .post__picks-grid { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); } }
+  .post__tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: var(--s-7); }
+  .post__tags a { padding: 4px 12px; border-radius: var(--radius-pill); background: var(--c-cream); font-size: var(--fs-xs); color: var(--c-ink-soft); }
+  .post__tags a:hover { background: var(--c-sage); color: var(--c-ink); }
+  .related { background: var(--c-white); border-top: 1px solid var(--c-line); margin-top: var(--section-gap); }
+  .related__title { font-family: var(--f-display); font-weight: 400; font-size: var(--fs-xl); margin-bottom: var(--s-7); text-align: center; }
+</style>

@@ -1,0 +1,56 @@
+---
+// 글쓰기 버튼 — 내 PC에서 `npm run dev`로 실행할 때만 나타납니다.
+// 공개용 빌드(`npm run build`)에서는 이 컴포넌트가 아무것도 출력하지 않습니다.
+import type { Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  /** 카테고리 페이지에서: 글쓰기 화면에서 고를 카테고리 이름 안내 */
+  categoryLabel?: string;
+  /** 글 상세 페이지에서: 이 글 수정하기 (파일 이름) */
+  editSlug?: string;
+  /** SSUU PICKS 페이지에서: 상품 추가 버튼 */
+  picks?: boolean;
+}
+const { lang, categoryLabel, editSlug, picks } = Astro.props;
+const show = import.meta.env.DEV;
+const base = '/keystatic';
+const postsCol = `posts_${lang}`;
+const picksCol = `picks_${lang}`;
+---
+{show && (
+  <aside class="editor-bar" aria-label="글쓰기 (개발 모드에서만 보임)">
+    <span class="editor-bar__tag">나만 보임 · 개발 모드</span>
+    {editSlug && (
+      <a class="editor-bar__btn editor-bar__btn--main" href={`${base}/collection/${postsCol}/item/${encodeURIComponent(editSlug)}`}>✎ 이 글 수정</a>
+    )}
+    {picks ? (
+      <a class="editor-bar__btn editor-bar__btn--main" href={`${base}/collection/${picksCol}/create`}>＋ 상품 추가</a>
+    ) : (
+      <a
+        class:list={['editor-bar__btn', { 'editor-bar__btn--main': !editSlug }]}
+        href={`${base}/collection/${postsCol}/create`}
+        title={categoryLabel ? `글쓰기 화면의 "카테고리" 칸에서 ${categoryLabel}을(를) 고르세요` : undefined}
+      >
+        ✎ 새 글 쓰기{categoryLabel && <small> · 카테고리에서 {categoryLabel} 선택</small>}
+      </a>
+    )}
+    <a class="editor-bar__btn" href={base}>관리 화면</a>
+  </aside>
+)}
+<style>
+  .editor-bar {
+    position: fixed; right: 16px; bottom: 16px; z-index: 60; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end;
+    gap: 6px; max-width: calc(100vw - 32px); padding: 8px; border-radius: 16px;
+    background: rgba(255, 255, 255, 0.96); border: 1px solid var(--c-line-strong); box-shadow: 0 6px 24px rgba(43, 43, 43, 0.08);
+    font-size: var(--fs-sm);
+  }
+  .editor-bar__tag { padding: 0 8px; font-size: var(--fs-xs); color: var(--c-muted); white-space: nowrap; }
+  .editor-bar__btn { display: inline-flex; align-items: baseline; gap: 4px; padding: 7px 14px; border-radius: var(--radius-pill); background: var(--c-cream); color: var(--c-ink); white-space: nowrap; }
+  .editor-bar__btn small { font-size: var(--fs-xs); color: var(--c-ink-soft); }
+  .editor-bar__btn--main { background: var(--c-ink); color: #fff; }
+  .editor-bar__btn--main small { color: #ddd; }
+  .editor-bar__btn:hover { background: var(--c-sage); color: var(--c-ink); }
+  .editor-bar__btn--main:hover { background: var(--c-peach-ink); color: #fff; }
+  @media (max-width: 600px) { .editor-bar__tag { width: 100%; text-align: right; } .editor-bar__btn small { display: none; } }
+</style>

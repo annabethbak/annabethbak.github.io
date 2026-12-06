@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { LANGS, t, type Lang } from '../../i18n/ui';
+import { otherLang, pageUrl } from '../../i18n/utils';
+export function getStaticPaths() { return LANGS.map((lang) => ({ params: { lang } })); }
+const lang = Astro.params.lang as Lang;
+const ko = lang === 'ko';
+---
+<BaseLayout lang={lang} title={t(lang, 'footer.privacy')} noindex alternate={{ href: pageUrl(otherLang(lang), 'privacy'), equivalent: true }}>
+  <header class="container reading page-head">
+    <p class="eyebrow">Privacy</p>
+    <h1>{t(lang, 'footer.privacy')}</h1>
+  </header>
+  <div class="container reading prose">
+    <aside class="tip-box">
+      <p class="tip-box__label">{ko ? '자리 페이지' : 'Placeholder'}</p>
+      <p>{ko
+        ? '이 페이지는 자리만 마련한 것이며, 정식 개인정보처리방침이 아닙니다. 사이트 공개 전, 실제로 사용하는 분석 도구·광고·제휴 서비스·문의 방법에 맞춰 작성해야 합니다.'
+        : 'This is a placeholder, not a real privacy policy. It must be written before launch, based on the analytics, ads, affiliate services and contact methods actually used.'}</p>
+    </aside>
+    <h2>{ko ? '작성할 항목(예정)' : 'To be written'}</h2>
+    <ul>
+      {(ko
+        ? ['수집하는 정보와 목적', '쿠키 및 방문 통계 도구', '제휴·광고 서비스와 제3자 제공', '보관 기간과 파기', '문의처']
+        : ['What we collect and why', 'Cookies and analytics', 'Affiliate/ad services and third parties', 'Retention', 'Contact']
+      ).map((x) => <li>{x}</li>)}
+    </ul>
+  </div>
+</BaseLayout>

@@ -1,0 +1,83 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PickCard from '../../../components/PickCard.astro';
+import AffiliateNotice from '../../../components/AffiliateNotice.astro';
+import EditorBar from '../../../components/EditorBar.astro';
+import { LANGS, PICK_GROUP_LABELS, t, type Lang } from '../../../i18n/ui';
+import { getPicks, otherLang, pageUrl, postsUsingPick } from '../../../i18n/utils';
+import { PICK_GROUPS } from '../../../content.config';
+
+export function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang } }));
+}
+const lang = Astro.params.lang as Lang;
+const picks = await getPicks(lang);
+const usage = await Promise.all(picks.map((p) => postsUsingPick(p)));
+const counts = Object.fromEntries(PICK_GROUPS.map((g) => [g, picks.filter((p) => p.data.group === g).length]));
+---
+<BaseLayout
+  lang={lang}
+  title="SSUU PICKS"
+  description={t(lang, 'picks.lead')}
+  alternate={{ href: pageUrl(otherLang(lang), 'picks'), equivalent: true }}
+  activeNav="picks"
+>
+  <header class="container page-head">
+    <p class="eyebrow">{lang === 'ko' ? '큐레이션' : 'Curation'}</p>
+    <h1 lang="en" class="picks-title">SSUU <em>PICKS</em></h1>
+    <p class="lead">{t(lang, 'picks.lead')}</p>
+  </header>
+
+  <section class="container">
+    <div class="picks-filter" role="group" aria-label={lang === 'ko' ? '분류 필터' : 'Filter by group'} data-filter hidden>
+      <button type="button" aria-pressed="true" data-group="all">{t(lang, 'picks.all')} <span>{picks.length}</span></button>
+      {PICK_GROUPS.map((g) => (
+        <button type="button" aria-pressed="false" data-group={g}>{PICK_GROUP_LABELS[lang][g]} <span>{counts[g]}</span></button>
+      ))}
+    </div>
+    <div class="picks-notice"><AffiliateNotice lang={lang} picks={picks} /></div>
+    <div class="grid grid--3 picks-grid" data-picks>
+      {picks.map((p, i) => <PickCard pick={p} featuredIn={usage[i]} headingLevel="h2" />)}
+    </div>
+    <p class="picks-empty" data-empty hidden>{t(lang, 'picks.empty')}</p>
+  </section>
+  <EditorBar lang={lang} picks />
+</BaseLayout>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-filter]');
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-picks] > [data-group]')];
+  const empty = document.querySelector<HTMLElement>('[data-empty]');
+  if (bar) {
+    bar.hidden = false; // JS가 동작할 때만 필터를 보여 줍니다 (JS가 없으면 전체 목록 표시)
+    const buttons = [...bar.querySelectorAll<HTMLButtonElement>('button')];
+    const apply = (group: string) => {
+      let shown = 0;
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.group === group)));
+      cards.forEach((c) => { const ok = group === 'all' || c.dataset.group === group; c.hidden = !ok; if (ok) shown++; });
+      if (empty) empty.hidden = shown > 0;
+    };
+    buttons.forEach((b) => b.addEventListener('click', () => {
+      const g = b.dataset.group ?? 'all';
+      apply(g);
+      history.replaceState(null, '', g === 'all' ? location.pathname : `${location.pathname}#${g}`);
+    }));
+    const initial = location.hash.slice(1);
+    if (buttons.some((b) => b.dataset.group === initial)) apply(initial);
+  }
+</script>
+
+<style>
+  .picks-title { font-family: var(--f-display) !important; font-weight: 400; font-size: var(--fs-hero) !important; line-height: 1; letter-spacing: 0.02em; }
+  .picks-title em { font-style: italic; color: var(--c-peach-ink); }
+  .picks-filter { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-2); margin-bottom: var(--s-6); }
+  .picks-filter[hidden] { display: none; }
+  .picks-filter button { cursor: pointer; padding: 9px 18px; border-radius: var(--radius-pill); border: 1px solid var(--c-line-strong); background: var(--c-white); font-size: var(--fs-sm); letter-spacing: 0.02em; transition: all 0.2s var(--ease); }
+  .picks-filter button span { font-size: var(--fs-xs); color: var(--c-muted); margin-left: 4px; }
+  .picks-filter button:hover { border-color: var(--c-ink); }
+  .picks-filter button[aria-pressed='true'] { background: var(--c-sage); border-color: var(--c-sage); }
+  .picks-notice { max-width: 760px; margin: 0 auto var(--s-7); }
+  .picks-grid > :global([hidden]) { display: none; }
+  .picks-empty { text-align: center; color: var(--c-muted); padding: var(--s-8) 0; }
+  @media (max-width: 600px) { .picks-filter { justify-content: flex-start; } .picks-grid { gap: var(--s-4); } }
+</style>

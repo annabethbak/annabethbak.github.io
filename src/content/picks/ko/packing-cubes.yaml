@@ -1,0 +1,10 @@
+name: 여행용 파우치 세트 (샘플)
+summary: 여행 준비물 자리를 보여 주는 샘플 항목입니다. 숙소·투어 상품은 세시간전 제휴 승인 후 추가할 수 있습니다.
+lang: ko
+group: travel-essentials
+image: /images/picks/packing-cubes/image.svg
+imageAlt: 세이지색 배경의 여행 가방 샘플 이미지
+affiliateProgram: coupang
+affiliateUrl: ""
+status: sample
+order: 60

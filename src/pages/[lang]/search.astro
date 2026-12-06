@@ -1,0 +1,78 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { LANGS, t, type Lang } from '../../i18n/ui';
+import { otherLang, pageUrl } from '../../i18n/utils';
+export function getStaticPaths() { return LANGS.map((lang) => ({ params: { lang } })); }
+const lang = Astro.params.lang as Lang;
+---
+<BaseLayout lang={lang} title={t(lang, 'search.title')} alternate={{ href: pageUrl(otherLang(lang), 'search'), equivalent: true }} noindex>
+  <header class="container reading page-head search-head">
+    <h1>{t(lang, 'search.title')}</h1>
+    <form class="search-form" role="search" action={`/${lang}/search/`} method="get" data-search-form>
+      <label class="visually-hidden" for="q">{t(lang, 'search.title')}</label>
+      <input id="q" name="q" type="search" autocomplete="off" placeholder={t(lang, 'search.placeholder')} />
+      <button type="submit" aria-label={t(lang, 'search.title')}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5" stroke-linecap="round"/></svg>
+      </button>
+    </form>
+    <noscript><p class="search-status">{t(lang, 'search.noscript')}</p></noscript>
+  </header>
+  <section class="container reading">
+    <p class="search-status" aria-live="polite" data-status>{t(lang, 'search.hint')}</p>
+    <ul class="search-results" data-results></ul>
+  </section>
+</BaseLayout>
+
+<script define:vars={{ lang, hint: t(lang, 'search.hint'), none: t(lang, 'search.none'), countLabel: t(lang, 'search.count'), sampleLabel: t(lang, 'common.sample') }}>
+  const input = document.getElementById('q');
+  const status = document.querySelector('[data-status]');
+  const list = document.querySelector('[data-results]');
+  const form = document.querySelector('[data-search-form]');
+  let index = [];
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const norm = (s) => String(s).toLowerCase().normalize('NFC');
+  function run(q) {
+    const terms = norm(q).split(/\s+/).filter(Boolean);
+    if (!terms.length) { list.innerHTML = ''; status.textContent = hint; return; }
+    const hits = index.filter((p) => {
+      const hay = norm([p.title, p.description, p.category, ...p.tags].join(' '));
+      return terms.every((term) => hay.includes(term.replace(/^#/, '')));
+    });
+    status.textContent = hits.length ? (lang === 'ko' ? `${hits.length}${countLabel}` : `${hits.length} ${countLabel}`) : none;
+    list.innerHTML = hits.map((p) => `
+      <li><a href="${esc(p.url)}">
+        <img src="${esc(p.cover)}" alt="" width="120" height="90" loading="lazy" />
+        <span><span class="sr-meta">${esc(p.category)} · ${esc(p.date)}${p.sample ? ` · ${esc(sampleLabel)}` : ''}</span>
+        <strong>${esc(p.title)}</strong><span class="sr-desc">${esc(p.description)}</span></span>
+      </a></li>`).join('');
+  }
+  fetch(`/search-index-${lang}.json`).then((r) => r.json()).then((data) => {
+    index = data;
+    const q = new URLSearchParams(location.search).get('q') ?? '';
+    input.value = q;
+    run(q);
+  }).catch(() => { status.textContent = 'Search index could not be loaded.'; });
+  input.addEventListener('input', () => {
+    run(input.value);
+    const url = input.value ? `?q=${encodeURIComponent(input.value)}` : location.pathname;
+    history.replaceState(null, '', url);
+  });
+  form.addEventListener('submit', (e) => { e.preventDefault(); run(input.value); });
+</script>
+
+<style>
+  .search-head h1 { font-size: var(--fs-xl); }
+  .search-form { display: flex; align-items: center; margin-top: var(--s-6); border-bottom: 1px solid var(--c-ink); }
+  .search-form input { flex: 1; min-width: 0; border: 0; background: transparent; padding: 14px 4px; font: inherit; font-size: var(--fs-md); color: var(--c-ink); }
+  .search-form input:focus { outline: none; }
+  .search-form:focus-within { border-bottom-color: var(--c-peach-ink); }
+  .search-form button { border: 0; background: none; cursor: pointer; padding: 10px; }
+  .search-status { font-size: var(--fs-sm); color: var(--c-muted); margin-bottom: var(--s-5); }
+  .search-results { list-style: none; margin: 0; padding: 0; }
+  .search-results :global(li) { border-top: 1px solid var(--c-line); }
+  .search-results :global(a) { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: var(--s-5); align-items: center; padding-block: var(--s-5); }
+  .search-results :global(img) { width: 96px; height: 72px; object-fit: cover; border-radius: var(--radius); background: var(--c-cream); }
+  .search-results :global(strong) { display: block; font-family: var(--f-serif); font-weight: 500; font-size: 1.1rem; line-height: 1.45; margin-block: 2px 4px; }
+  .search-results :global(.sr-meta) { display: block; font-size: var(--fs-xs); color: var(--c-muted); letter-spacing: 0.06em; }
+  .search-results :global(.sr-desc) { display: block; font-size: var(--fs-sm); color: var(--c-ink-soft); line-height: 1.6; }
+</style>

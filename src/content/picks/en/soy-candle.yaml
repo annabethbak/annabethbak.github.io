@@ -1,0 +1,10 @@
+name: Soy candle (sample)
+summary: A placeholder for a small home item. Replace with a real product you have used.
+lang: en
+group: living
+image: /images/picks/soy-candle/image.svg
+imageAlt: Sample illustration of a small candle on a cream background
+affiliateProgram: amazon
+affiliateUrl: ""
+status: sample
+order: 50

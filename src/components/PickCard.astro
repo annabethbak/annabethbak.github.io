@@ -1,0 +1,68 @@
+---
+// 추천 상품 카드 — 글 본문과 SSUU PICKS 페이지에서 함께 사용합니다.
+// affiliateUrl이 비어 있으면 구매 버튼 대신 "링크 준비 중"을 보여 줍니다.
+import type { Pick, Post } from '../i18n/utils';
+import { postUrl } from '../i18n/utils';
+import { PICK_GROUP_LABELS, t } from '../i18n/ui';
+interface Props { pick: Pick; featuredIn?: Post[]; headingLevel?: 'h2' | 'h3' | 'h4'; layout?: 'card' | 'row'; }
+const { pick, featuredIn = [], headingLevel = 'h3', layout = 'card' } = Astro.props;
+const d = pick.data;
+const lang = d.lang;
+const H = headingLevel;
+const hasLink = d.affiliateUrl.trim() !== '';
+---
+<article class:list={['pick-card', `pick-card--${layout}`]} data-group={d.group}>
+  <div class="pick-card__media">
+    <img src={d.image} alt={d.imageAlt} width="800" height="800" loading="lazy" decoding="async" />
+  </div>
+  <div class="pick-card__body">
+    <p class="pick-card__meta">
+      <span>{PICK_GROUP_LABELS[lang][d.group]}</span>
+      {d.status === 'sample' && <span class="badge">{t(lang, 'pick.samplePick')}</span>}
+    </p>
+    <H class="pick-card__name">{d.name}</H>
+    {d.brand && <p class="pick-card__brand">{d.brand}</p>}
+    <p class="pick-card__summary">{d.summary}</p>
+    {featuredIn.length > 0 && (
+      <p class="pick-card__in">
+        <span>{t(lang, 'pick.featuredIn')}</span>
+        {featuredIn.map((p) => <a href={postUrl(p)}>{p.data.title}</a>)}
+      </p>
+    )}
+    <div class="pick-card__action">
+      {hasLink ? (
+        <a class="pick-card__btn" href={d.affiliateUrl} rel="sponsored nofollow noopener" target="_blank">
+          {t(lang, 'pick.buy')} <span aria-hidden="true">↗</span>
+        </a>
+      ) : (
+        <span class="pick-card__pending">{t(lang, 'pick.pending')}</span>
+      )}
+    </div>
+  </div>
+</article>
+<style>
+  .pick-card { display: grid; grid-template-rows: auto 1fr; background: var(--c-white); border: 1px solid var(--c-line); border-radius: var(--radius); min-width: 0; }
+  .pick-card__media { aspect-ratio: 1; background: var(--c-cream); overflow: hidden; }
+  .pick-card__media img { width: 100%; height: 100%; object-fit: cover; }
+  .pick-card__body { display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-5); min-width: 0; }
+  .pick-card__meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; font-size: var(--fs-xs); letter-spacing: 0.12em; text-transform: uppercase; color: var(--c-muted); }
+  .pick-card__name { font-size: 1.12rem; line-height: 1.45; margin-top: var(--s-1); }
+  .pick-card__brand { font-size: var(--fs-xs); color: var(--c-muted); }
+  .pick-card__summary { font-size: 0.92rem; color: var(--c-ink-soft); line-height: 1.7; }
+  .pick-card__in { display: flex; flex-direction: column; gap: 2px; font-size: var(--fs-xs); margin-top: var(--s-2); }
+  .pick-card__in span { color: var(--c-muted); letter-spacing: 0.08em; }
+  .pick-card__in a { border-bottom: 1px solid var(--c-peach); align-self: flex-start; line-height: 1.6; }
+  .pick-card__action { margin-top: auto; padding-top: var(--s-4); }
+  .pick-card__btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 18px; border-radius: var(--radius-pill); background: var(--c-ink); color: #fff; font-size: var(--fs-sm); font-weight: 500; }
+  .pick-card__btn:hover { background: var(--c-peach-ink); color: #fff; }
+  .pick-card__pending { display: inline-flex; padding: 8px 16px; border-radius: var(--radius-pill); border: 1px dashed var(--c-line-strong); color: var(--c-muted); font-size: var(--fs-sm); }
+  /* row: 글 본문 안에서 가로형 */
+  .pick-card--row { grid-template-columns: 160px minmax(0, 1fr); grid-template-rows: none; align-items: start; }
+  .pick-card--row .pick-card__media { margin: var(--s-5) 0 var(--s-5) var(--s-5); border-radius: var(--radius); }
+  @media (max-width: 600px) {
+    .pick-card, .pick-card--row { grid-template-columns: 112px minmax(0, 1fr); grid-template-rows: none; align-items: start; }
+    .pick-card__media, .pick-card--row .pick-card__media { margin: var(--s-4) 0 var(--s-4) var(--s-4); border-radius: var(--radius); }
+    .pick-card__body { padding: var(--s-4); }
+    .pick-card__action { padding-top: var(--s-3); }
+  }
+</style>
