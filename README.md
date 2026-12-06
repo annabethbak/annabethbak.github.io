@@ -78,7 +78,41 @@ ssuulife/
 
 ---
 
-## 5. 글쓰기 화면 (Keystatic) — 나만 쓸 수 있음
+## 5-0. 사이트 안에서 글쓰기 (가장 쉬움 — 휴대폰·어느 PC든)
+
+주소: **https://annabethbak.github.io/admin/**
+
+### 처음 한 번: 열쇠(토큰) 만들기
+1. github.com 로그인 → 오른쪽 위 프로필 사진 → **Settings**
+2. 왼쪽 맨 아래 **Developer settings** → **Personal access tokens** → **Fine-grained tokens** → **Generate new token**
+3. Token name: `ssuulife-admin` / Expiration: 원하는 기간(예: 1년)
+4. Repository access: **Only select repositories** → `annabethbak.github.io` 하나만 선택
+5. Permissions → Repository permissions → **Contents: Read and write** (나머지는 그대로)
+6. **Generate token** → 나온 `github_pat_...` 글자를 복사 (이 화면을 닫으면 다시 못 봄)
+
+### 로그인
+1. https://annabethbak.github.io/admin/ 접속
+2. **액세스 토큰으로 로그인** → 복사한 토큰 붙여넣기
+3. 휴대폰에서는: PC에서 로그인한 뒤 오른쪽 위 계정 메뉴 → **모바일로 로그인** → 휴대폰으로 QR 찍기
+
+### 왜 나만 쓸 수 있나요?
+토큰은 이 저장소에 쓰기 권한이 있는 사람(본인)만 만들 수 있습니다. 다른 사람은 /admin 화면을 열어도 로그인할 수 없습니다.
+토큰은 비밀번호와 같으니 누구에게도(채팅 포함) 보내지 마세요. 잃어버렸으면 같은 화면에서 지우고 새로 만드세요.
+
+### 저장하면?
+**저장**을 누르면 GitHub에 바로 기록되고, 약 1~2분 뒤 사이트에 반영됩니다(진행 상황: 저장소의 Actions 탭).
+- 아직 공개하기 싫은 글은 "임시 저장" 스위치를 켜고 저장 → 사이트에 안 보임 (저장소는 공개라 파일 자체는 누구나 볼 수 있음)
+- 팁 상자: 본문 칸의 메뉴(⋮)에서 **마크다운으로 편집**을 고른 뒤 아래처럼 쓰는 게 가장 확실합니다.
+  ```
+  > [!TIP] 팁 제목
+  > 팁 내용
+  ```
+- 새로 올린 사진은 `public/images/posts/`(상품은 `public/images/picks/`)에 파일 이름 그대로 저장됩니다. 파일 이름을 글마다 다르게 해 두면 관리가 편합니다.
+- 저장하면 기존 글의 `tags: [a, b]` 같은 줄이 여러 줄 목록으로 바뀌거나, 상품 파일의 `#` 메모 줄이 사라질 수 있습니다. 사이트 결과는 같습니다.
+
+설정 파일: `public/admin/config.yml` (글쓰기 칸·선택지를 바꿀 때)
+
+## 5. PC 글쓰기 화면 (Keystatic) — 나만 쓸 수 있음
 
 ### 어떻게 "나만" 쓸 수 있나요?
 - 글쓰기 화면은 **내 PC에서 `npm run dev`를 실행했을 때만** 켜집니다.
@@ -237,5 +271,6 @@ order: 70                     # 작을수록 앞에 표시
 - [ ] GitHub Actions 배포는 실제 GitHub에서 아직 실행해 보지 않음 (같은 명령을 이 환경에서 깨끗한 복사본으로 시험함)
 - [ ] 제휴 수익이 커지면 GitHub Pages 이용 규정(상업적 거래 목적 사이트 금지) 재확인, 필요하면 다른 호스팅으로 이전
 - [ ] Windows에서 글쓰기 화면 직접 확인 (Linux에서 새 글 만들기·사진 올리기·저장까지 확인함)
+- [ ] 사이트 안 글쓰기(/admin): 실제 GitHub 토큰 로그인은 이 작업 환경에서 시험할 수 없었음 (글쓰기 화면·저장 형식·빌드는 로컬 저장소 모드로 확인함)
 - [ ] 검색은 제목·설명·태그·카테고리만 대상 (본문 전체 검색 아님)
 - [ ] 웹폰트는 Google Fonts에서 불러오므로 인터넷이 끊기면 기본 글꼴로 보임
